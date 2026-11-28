@@ -2,7 +2,7 @@ from __future__ import annotations
 
 TOP = {
     "stylesheet": "Project stylesheet (Python) adding tokens, roles, glyphs and kinds; default `figs/style.py`.",
-    "style": "House style version pinned by this project, e.g. `2026.1`. `fig upgrade` repins it.",
+    "style": "House style version pinned by this project, e.g. `2026.3`. `fig upgrade` repins it.",
     "venues": "Venue per medium: `paper = article(margin=1.15in), talk = beamer, web`.",
     "series": "Series declarations, one per line: `key = role \"legend label\" [mods]`. Roles: ours, prior, "
               "reference, measured, ramp, categorical, theory, other, excluded.",
@@ -91,6 +91,8 @@ FIELDS = {
     "spread": "How computed spreads are drawn: `whisker` | `bars` | `band`.",
     "limits": "Automatic limits: `square pad 1.08x`, `pad 3.5% min 1.18x`.",
     "vlim": "Color scale limits `a..b`.",
+    "center": "Heatmap midpoint for a diverging map, e.g. `center: 1` (2026.3; default 0 when values straddle it).",
+    "colorbar": "Heatmap colorbar: on by default from 2026.3; `colorbar: none` drops it.",
     "cmap": "Colormap name.",
     "text": "Text column drawn in each cell.",
     "text-color": "`flag = color`: text color where the flag column is true.",
@@ -102,7 +104,7 @@ FIELDS = {
     "module": "Project Python module whose draw(ctx) draws the panel.",
     "stack-label": "One rotated shared y label left of a stack of rows.",
     "title": "Panel title (slides/web) or figure title.",
-    "caption": "Figure caption (web output).",
+    "caption": "Figure caption: the JSON sidecar, and the web SVG's <desc>.",
     "layout": "Grid layout of the panels (rows of panel names).",
     "reveal": "Slide steps: `none, v2.0.2, v3.0` adds one series layer per step (slides/poster only).",
     "slides": "Slides variant: `split <key>`, `panels a, d` or `skip`.",

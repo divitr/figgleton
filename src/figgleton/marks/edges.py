@@ -58,7 +58,7 @@ def refbar(ax, x, rel, mark: Mark, layer_ctx: Any = None, center: float = 1.0, l
 
 def offscale(ax, x, y, mark: Mark, layer_ctx: Any = None, limits=None, fmt: str = "{:.2f}", axis: str = "y",
              offset: tuple[float, float] = (0.0, 0.0), text: bool = True, size: float | None = None,
-             gap: float = 1.0) -> list:
+             gap: float = 1.0, text_color: str | None = None) -> list:
     pos, val = (arr(x), arr(y)) if axis == "y" else (arr(y), arr(x))
     lo, hi = _limits(ax, limits, axis)
     inside = (val > lo) & (val < hi) | ~np.isfinite(val)
@@ -81,7 +81,8 @@ def offscale(ax, x, y, mark: Mark, layer_ctx: Any = None, limits=None, fmt: str 
             dx, dy = (offset[0] + d, offset[1]) if axis == "y" else (offset[0], offset[1] + d)
             ha, va = ("left", "center") if axis == "y" else ("center", "bottom")
             out.append(ax.text(xy[0], xy[1], fmt.format(v), transform=shift(ax, dx, dy, base=edge), ha=ha, va=va,
-                               fontsize=size or mark.text, color=mark.color, zorder=mark.z, clip_on=False))
+                               fontsize=size or mark.text, color=text_color or mark.color, zorder=mark.z,
+                               clip_on=False))
     return tag(out, layer_ctx)
 
 

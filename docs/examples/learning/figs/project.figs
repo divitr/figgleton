@@ -1,4 +1,4 @@
-style: 2026.2
+style: 2026.3
 venues: paper = article(margin=1.15in), talk = beamer
 
 series:

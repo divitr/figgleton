@@ -166,7 +166,7 @@ LINE_SCALE = 398.3386 / 72.27 / 6.4
 
 def test_house_versions_registered():
     from figgleton.style import house
-    assert house.VERSIONS == ("2026.1", "2026.2") and house.CURRENT == "2026.2"
+    assert house.VERSIONS == ("2026.1", "2026.2", "2026.3") and house.CURRENT == "2026.3"
     assert set(tokens.HOUSE) == set(house.VERSIONS)
     assert theme("2026.2", "beamer", "slides").version == "2026.2"
 

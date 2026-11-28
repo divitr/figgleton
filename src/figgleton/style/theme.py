@@ -155,8 +155,16 @@ class Theme:
         return tokens.MODES[name]
 
     def cmap(self, name: str = "sequential"):
+        from .house import fixed
         from .palette import cmap
-        return cmap(name, self.dark)
+        return cmap(name, self.dark, neutral=fixed(self, "neutral-maps"))
+
+    def legible(self, color: str, ratio: float = 4.5) -> str:
+        from .house import fixed
+        if not fixed(self, "legible-text"):
+            return color
+        from .palette import legible
+        return legible(color, self.color("paper"), ratio)
 
     def mark(self, role: str, form: str = "line", mods: Iterable[str] = (), label: str | None = None) -> Mark:
         from .presets import build
@@ -188,6 +196,10 @@ class Theme:
             palette = dark.RANKED if self.roles else dark.CATEGORICAL
         else:
             palette = tokens.RANKED if self.roles else tokens.CATEGORICAL
+        from .house import fixed
+        if fixed(self, "line-cycle"):
+            from .palette import line_cycle
+            palette = line_cycle(tuple(palette), self.color("paper"))
         return palette[i % len(palette)]
 
     def ramp(self, i: int, n: int) -> str:
@@ -285,9 +297,12 @@ def declared_style(options: dict | None) -> dict:
     return out
 
 
-def theme(version: str = "2026.1", venue_spec: str | None = None, medium: str = "paper", dark: bool = False,
+def theme(version: str | None = None, venue_spec: str | None = None, medium: str = "paper", dark: bool = False,
           series: Iterable = ()) -> Theme:
     from ..types import canonical
+    if version is None:
+        from .house import CURRENT
+        version = CURRENT
     medium = canonical(medium)
     v = venue(venue_spec or MEDIUM_VENUE.get(medium, "article"))
     sheet = active()

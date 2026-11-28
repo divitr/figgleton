@@ -91,13 +91,21 @@ def anchored(anchors: tuple) -> tuple:
     return tuple(lch(a) if isinstance(a, str) else tuple(float(v) for v in a) for a in anchors)
 
 
-def _along(anchors, t: float) -> str:
+NEUTRAL_CHROMA = 8.0
+
+
+def _along(anchors, t: float, neutral: bool = False) -> str:
     anchors = anchored(tuple(anchors))
     t = min(1.0, max(0.0, t))
     seg = (len(anchors) - 1) * t
     i = min(int(seg), len(anchors) - 2)
     u = seg - i
     a, b = anchors[i], anchors[i + 1]
+    if neutral and min(a[1], b[1]) < NEUTRAL_CHROMA:
+        pa = (a[1] * math.cos(math.radians(a[2])), a[1] * math.sin(math.radians(a[2])))
+        pb = (b[1] * math.cos(math.radians(b[2])), b[1] * math.sin(math.radians(b[2])))
+        x, y = pa[0] + u * (pb[0] - pa[0]), pa[1] + u * (pb[1] - pa[1])
+        return from_lch(a[0] + u * (b[0] - a[0]), math.hypot(x, y), math.degrees(math.atan2(y, x)) % 360)
     dh = ((b[2] - a[2] + 180) % 360) - 180
     return from_lch(a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]), a[2] + u * dh)
 
@@ -124,13 +132,52 @@ def mix(a: str, b: str, t: float) -> str:
     return hex_of((1 - t) * ra + t * rb)
 
 
-def cmap(name: str = "sequential", dark: bool = False):
+def cmap(name: str = "sequential", dark: bool = False, neutral: bool = False):
     key = {"sequential": "sequential", "diverging": "diverging", "family": "ramp"}[name]
-    return cmap_of(name, tuple(SEQ[key + "_dark" if dark else key]), dark)
+    return cmap_of(name, tuple(SEQ[key + "_dark" if dark else key]), dark, neutral)
 
 
 @lru_cache(maxsize=None)
-def cmap_of(name: str, anchors: tuple, dark: bool):
+def cmap_of(name: str, anchors: tuple, dark: bool, neutral: bool = False):
     from matplotlib.colors import ListedColormap
-    colors = [_along(anchors, t) for t in np.linspace(0.0, 1.0, 256)]
+    colors = [_along(anchors, t, neutral) for t in np.linspace(0.0, 1.0, 256)]
     return ListedColormap(colors, name=f"figgleton_{name}{'_dark' if dark else ''}")
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = luminance(a), luminance(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+@lru_cache(maxsize=None)
+def legible(color: str, paper: str, ratio: float = 4.5) -> str:
+    if contrast(color, paper) >= ratio:
+        return color
+    L, C, h = lch(color)
+    up = lightness(paper) < 50
+    lo, hi = (L, 100.0) if up else (0.0, L)
+    best = from_lch(hi if up else lo, C, h)
+    for _ in range(24):
+        mid = 0.5 * (lo + hi)
+        got = from_lch(mid, C, h)
+        if contrast(got, paper) >= ratio:
+            best = got
+            if up:
+                hi = mid
+            else:
+                lo = mid
+        elif up:
+            lo = mid
+        else:
+            hi = mid
+    return best
+
+
+LINE_CONTRAST = 1.5
+
+
+@lru_cache(maxsize=None)
+def line_cycle(colors: tuple, paper: str) -> tuple:
+    keep = tuple(c for c in colors if contrast(c, paper) >= LINE_CONTRAST)
+    return keep + tuple(c for c in colors if c not in keep)

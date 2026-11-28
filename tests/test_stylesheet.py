@@ -8,6 +8,7 @@ import pytest
 from matplotlib.colors import to_hex
 
 import figgleton as fig
+from figgleton.style.house import CURRENT
 from figgleton.build.engine import build, plan_jobs
 from figgleton.build.project import open_project
 from figgleton.diagram.glyphs import GLYPHS
@@ -269,7 +270,7 @@ def test_cli_style(pair):
     r = subprocess.run([sys.executable, "-m", "figgleton.cli", "style", str(pair[0])], capture_output=True,
                        text=True)
     assert r.returncode == 0, r.stderr
-    assert "house 2026.1 -> nuclear" in r.stdout and "alpha" in r.stdout
+    assert f"house {CURRENT} -> nuclear" in r.stdout and "alpha" in r.stdout
     assert "only_a" in r.stdout and "akind" in r.stdout and "brand = #123456" in r.stdout
 
 

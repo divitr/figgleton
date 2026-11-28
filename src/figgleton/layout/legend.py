@@ -30,6 +30,11 @@ DIRTY = 2.0
 EDGES = ("center right", "upper center", "lower center", "center left")
 
 
+
+def label_color(theme) -> str:
+    from ..style.house import fixed
+    return theme.color("ink" if fixed(theme, "legend-ink") else "muted")
+
 def errorbar_handle(m, capped: bool = True):
     kw = m.point_kw()
     kw.pop("zorder", None)
@@ -140,7 +145,7 @@ def make(figure, entries, theme, ncol, loc, anchor_ax, size_role="legend", spaci
         kw["columnspacing"], kw["handlelength"] = spacing
     return figure.legend(handles, labels, loc=loc, bbox_to_anchor=(0.0, 1.0 if loc.startswith("lower") else 0.0),
                          bbox_transform=anchor_ax.transAxes, ncol=ncol, fontsize=theme.size(size_role),
-                         labelcolor=theme.color("muted"), **kw)
+                         labelcolor=label_color(theme), **kw)
 
 
 def layouts(n: int, ncol: int | None = None):
@@ -272,7 +277,7 @@ def side(fctx, L, entries) -> None:
     tr = ax.transAxes + ScaledTranslation(3 * GAP / 72.0, 0.0, fctx.figure.dpi_scale_trans)
     leg = Legend(ax, [handle_for(e) for e in flat], [e.label for e in flat], loc="center left",
                  bbox_to_anchor=(1.0, 0.5), bbox_transform=tr, fontsize=L.theme.size("legend"),
-                 labelcolor=L.theme.color("muted"), ncol=asked_ncol(L.plan) or 1, **SIDE)
+                 labelcolor=label_color(L.theme), ncol=asked_ncol(L.plan) or 1, **SIDE)
     leg.set_zorder(8)
     ax.add_artist(leg)
     tag(fctx, leg, flat)
@@ -464,7 +469,7 @@ def beneath(L, pc, handles, labels, theme, renderer):
             leg.remove()
         leg = Legend(ax, handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.0),
                      bbox_transform=transform(ax, 0.5, dy), fontsize=theme.size("key"),
-                     labelcolor=theme.color("muted"), ncol=ncol, columnspacing=1.0, **KEY)
+                     labelcolor=label_color(theme), ncol=ncol, columnspacing=1.0, **KEY)
         leg.set_zorder(8)
         ax.add_artist(leg)
         ax.figure.draw_without_rendering()
@@ -504,7 +509,7 @@ def panel_key(fctx, L, pc, entries, given=None) -> None:
         tr = ax.transAxes + ScaledTranslation(sx * (KEY_INSET + dx) / 72.0, sy * (KEY_INSET + dy) / 72.0,
                                               ax.figure.dpi_scale_trans)
         leg = Legend(ax, handles, labels, loc=LEGEND_LOC[corner], bbox_to_anchor=ANCHOR[corner], bbox_transform=tr,
-                     fontsize=font["size"], labelcolor=theme.color("muted"), ncol=min(ncol, len(entries)),
+                     fontsize=font["size"], labelcolor=label_color(theme), ncol=min(ncol, len(entries)),
                      columnspacing=1.0, **style)
         leg.set_zorder(8)
         ax.add_artist(leg)

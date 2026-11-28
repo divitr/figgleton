@@ -38,6 +38,9 @@ def dedupe(fctx, L) -> None:
     joint_x = bool(opts.get("xlabel")) or L.plan.share_x != "none" or L.stack
     joint_y = bool(opts.get("ylabel")) or L.plan.share_x != "none" or L.stack
     bottom = [i for i in range(n) if cells[i][1] == L.rows and axes[i].get_xlabel()]
+    if not joint_x and L.theme.medium != "paper" and len({cells[i][0] for i in bottom}) == 1:
+        from ..style.house import fixed
+        joint_x = fixed(L.theme, "shared-labels")
     if joint_x and len(bottom) > 1 and len({axes[i].get_xlabel() for i in bottom}) == 1:
         host = center(L, bottom, "x")
         for i in bottom:

@@ -52,6 +52,10 @@ def narrow(plan: FigurePlan, theme: Theme) -> Theme:
     from dataclasses import replace
     from .layout.grid import explicit_width
     own = explicit_width(plan)
+    if not own and not theme.venue.canvas:
+        from .style.house import fixed
+        if fixed(theme, "compact-by-width"):
+            own = theme.width(getattr(plan, "size", "wide") or "wide")
     if not own:
         return theme
     canvas = theme.venue.canvas

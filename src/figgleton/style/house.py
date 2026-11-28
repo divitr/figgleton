@@ -7,12 +7,16 @@ from .engine import rc as text_rc
 from .fonts import font_rc
 from .scope import active, defined
 
-VERSIONS = ("2026.1", "2026.2")
-CURRENT = "2026.2"
+VERSIONS = ("2026.1", "2026.2", "2026.3")
+CURRENT = "2026.3"
 
 
 def table(version: str) -> dict:
     return tokens.HOUSE.get(str(version), tokens.HOUSE[VERSIONS[0]])
+
+
+def fixed(theme, name: str) -> bool:
+    return name in table(getattr(theme, "version", VERSIONS[0])).get("fixes", ())
 
 
 def tier_of(theme, tiers: dict) -> str:
@@ -136,7 +140,7 @@ def rc(theme) -> dict:
         "grid.alpha": 1.0,
         "legend.frameon": False,
         "legend.fancybox": False,
-        "legend.labelcolor": theme.color("muted"),
+        "legend.labelcolor": theme.color("ink" if fixed(theme, "legend-ink") else "muted"),
         "legend.handlelength": tokens.HEADLINE["handlelength"],
         "legend.handletextpad": tokens.HEADLINE["handletextpad"],
         "legend.columnspacing": tokens.HEADLINE["columnspacing"],

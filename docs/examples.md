@@ -329,7 +329,7 @@ a project color, a role that uses it, a glyph drawn in python and placed in a pl
 ![glow](examples/stylesheet/img/glow.png)
 
 ```python
-style = fig.stylesheet("example", base="2026.2")
+style = fig.stylesheet("example", base="2026.3")
 style.tokens(glow=("#33307A", "#E9E8F4"))
 style.role("fit", color="glow", ls="-", marker=None)
 style.fonts(engine="tex")

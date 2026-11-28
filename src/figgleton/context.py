@@ -150,7 +150,13 @@ class PanelContext:
         mark = self.theme.series(None if key is None else str(key), form, extra)
         if emph and key is not None and str(key) not in [str(e) for e in emph]:
             from dataclasses import replace
-            mark = replace(mark, alpha=mark.alpha * 0.45)
+
+            from .style import tokens
+            from .style.house import fixed
+            if fixed(self.theme, "emphasis-gray"):
+                mark = replace(mark.muted(self.theme.color("faint")), lw=mark.lw * 0.75)
+            else:
+                mark = replace(mark, alpha=mark.alpha * tokens.EMPHASIS_ALPHA)
         overrides = self.option("color!")
         if isinstance(overrides, str):
             overrides = {"*": overrides}

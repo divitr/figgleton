@@ -92,9 +92,36 @@ def write_layout(r, plan, stem: Path, medium: str, files: list[Path]) -> Path:
     return p
 
 
+def describe_svg(path: Path, title: str | None, desc: str | None) -> None:
+    import re
+    from xml.sax.saxutils import escape
+    if not (title or desc) or path.suffix != ".svg" or not path.is_file():
+        return
+    text = path.read_text(encoding="utf-8")
+    m = re.search(r"<svg\b[^>]*>", text)
+    if not m or "<title>" in text[m.end():m.end() + 400]:
+        return
+    head = text[:m.end()]
+    if "role=" not in head:
+        head = head[:-1] + ' role="img">'
+    parts = (f"\n <title>{escape(title)}</title>" if title else "") + (f"\n <desc>{escape(desc)}</desc>" if desc else "")
+    path.write_text(head + parts + text[m.end():], encoding="utf-8")
+
+
+def plain(text: str | None) -> str | None:
+    if not text:
+        return None
+    import re
+    t = re.sub(r"\$([^$]*)\$", lambda m: re.sub(r"[\\{}^_]", "", m.group(1)), str(text))
+    return " ".join(t.split()) or None
+
+
 def emit(r, plan, out: Path, medium: str, name: str, dark: bool, kw: str | None) -> list[Path]:
     stem = stem_for(out, medium, name, dark)
     files = write_files(r, stem, medium, kw)
+    opts = plan.options if isinstance(plan.options, dict) else {}
+    for f in files:
+        describe_svg(Path(f), plain(opts.get("title")) or plan.id, plain(plan.caption))
     if not dark:
         files.extend(write_extras(r, stem))
         files.append(write_layout(r, plan, stem, medium, files))

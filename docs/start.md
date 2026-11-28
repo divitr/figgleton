@@ -41,7 +41,7 @@ wording that depends on the data (which points get a note, the note text) goes i
 ## spec
 
 ```
-style: 2026.2
+style: 2026.3
 venues: paper = article(margin=1.15in), talk = beamer, web
 
 series:                          # order here = legend order everywhere
@@ -91,7 +91,7 @@ only when a project needs its own colors or drawings:
 
 ```python
 import figgleton as fig
-style = fig.stylesheet("myproject", base="2026.2", extends=["statmech"])
+style = fig.stylesheet("myproject", base="2026.3", extends=["statmech"])
 style.tokens(highlight=("#33307A", "#E9E8F4"))
 style.fonts(engine="tex")            # real latex
 @style.glyph("my_shape")
@@ -118,3 +118,19 @@ fig style          active stylesheet chain
 ```
 
 the house style is pinned per project (`style:`), so old figures never shift. `fig upgrade` moves a project to a newer one when you want.
+
+### 2026.3
+
+the current house style. everything below applies only to projects pinned to `2026.3`; `2026.2` projects render exactly as before.
+
+- diverging maps run straight from each arm to a neutral center, with no lavender or pink detour.
+- heatmaps get a colorbar (`colorbar: none` to drop it), a sequential map unless the values straddle zero or `center:` names a midpoint, cell text colored by contrast, and no ticks or frame on their category axes.
+- text drawn in a series color (curve labels, off-scale values) is darkened just enough to read at 4.5:1 on the paper.
+- line colors that nearly vanish on the paper (the Okabe-Ito yellow) move to the end of the color cycle.
+- single-column figures get compact type however their width is written.
+- span labels sit inside the span's start; reference-line labels flip sides instead of running off the panel.
+- `emphasize:` grays and thins the other series instead of fading them.
+- legend labels are set in ink, like the rest of the reading text.
+- slide panels in one row share a single x label.
+
+independent of version: halo text stays live (selectable, real `<text>` in SVG), zoom insets are tied to their window by two connector lines, and web SVGs carry the figure title and caption as `<title>`/`<desc>`.

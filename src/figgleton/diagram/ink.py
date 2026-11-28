@@ -436,13 +436,17 @@ def end_label(ax, tip, toward, s: str, color: Any = "ink", size: float = SMALL, 
 
 def halo_text(ax, xy, s: str, color: Any = "ink", size: float = SMALL, halo: Any = "paper", halo_pt: float = 1.6,
               box: bool = False, **kw: Any) -> list:
-    out = label(ax, xy, s, color, size, **kw)
-    t = out[0]
     if box:
-        t.set_bbox({"facecolor": paint(ax, halo), "edgecolor": "none", "pad": halo_pt, "alpha": 0.92})
-    else:
-        t.set_path_effects([patheffects.withStroke(linewidth=2 * halo_pt, foreground=paint(ax, halo))])
-    return out
+        out = label(ax, xy, s, color, size, **kw)
+        out[0].set_bbox({"facecolor": paint(ax, halo), "edgecolor": "none", "pad": halo_pt, "alpha": 0.92})
+        return out
+    under = label(ax, xy, s, color, size, **kw)
+    t = under[0]
+    t.set_path_effects([patheffects.Stroke(linewidth=2 * halo_pt, foreground=paint(ax, halo))])
+    t.set_zorder(t.get_zorder() - 0.01)
+    t.set_gid("halo")
+    out = label(ax, xy, s, color, size, **kw)
+    return [*out, t]
 
 
 def tokens_of(text: str) -> list[str]:

@@ -712,9 +712,12 @@ def reference_lines(ctx: "PanelContext", raws: Any) -> None:
             if r["label"] and r["axis"] == "x":
                 from matplotlib.transforms import blended_transform_factory
                 tr = blended_transform_factory(ctx.ax.transData, ctx.ax.transAxes)
-                ctx.ax.annotate(r["label"], (r["value"], 1.0), xycoords=tr, xytext=(2.5, -2.0),
-                                textcoords="offset points", ha="left", va="top", fontsize=ctx.theme.size("key"),
-                                color=ctx.theme.color("muted"), annotation_clip=False)
+                t = ctx.ax.annotate(r["label"], (r["value"], 1.0), xycoords=tr, xytext=(2.5, -2.0),
+                                    textcoords="offset points", ha="left", va="top", fontsize=ctx.theme.size("key"),
+                                    color=ctx.theme.color("muted"), annotation_clip=False)
+                from ..annotate.core import flip_inside, flush_fixed
+                if flush_fixed(ctx):
+                    flip_inside(ctx.ax, t)
             elif r["label"]:
                 scope = f"panel:{ctx.index}" if "all" in key_option(ctx)[1] else "figure"
                 ctx.legend(LegendEntry(f"ref:{r['label']}", r["label"], HandleSpec("line", mark), None, scope,

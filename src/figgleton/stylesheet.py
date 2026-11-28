@@ -33,7 +33,7 @@ def file_digest(path: Path) -> str:
 
 
 class Stylesheet:
-    def __init__(self, name: str = "stylesheet", base: str = "2026.1", extends: Any = (),
+    def __init__(self, name: str = "stylesheet", base: str | None = None, extends: Any = (),
                  path: str | Path | None = None) -> None:
         self.name = name
         self.base = base
@@ -51,10 +51,11 @@ class Stylesheet:
         self.palette_name: str | None = None
         self.configure(name, base, extends, mark=False)
 
-    def configure(self, name: str | None, base: str = "2026.1", extends: Any = (), mark: bool = True) -> "Stylesheet":
-        from .style.house import VERSIONS
+    def configure(self, name: str | None, base: str | None = None, extends: Any = (), mark: bool = True) -> "Stylesheet":
+        from .style.house import CURRENT, VERSIONS
         if name:
             self.name = name
+        base = base or CURRENT
         if base not in VERSIONS:
             raise ValueError(f"stylesheet {self.name}: unknown house style {base!r}; known: {', '.join(VERSIONS)}")
         self.base = base
@@ -363,7 +364,7 @@ def caller_file(depth: int = 2) -> Path | None:
         return None
 
 
-def stylesheet(name: str | None = None, base: str = "2026.1", extends: Any = ()) -> Stylesheet:
+def stylesheet(name: str | None = None, base: str | None = None, extends: Any = ()) -> Stylesheet:
     cur = S.loading()
     if cur is not None and not cur.configured and cur.path is not None and caller_file() == cur.path:
         return cur.configure(name, base, extends)

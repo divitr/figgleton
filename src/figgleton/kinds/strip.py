@@ -510,15 +510,20 @@ class Strip(Kind):
             for j in np.where(out)[0]:
                 row = sub.frame.iloc[int(idx[j])].to_dict()
                 txt = ctx.template(offscale, row).replace("{", "{{").replace("}", "}}")
-                marks.offscale(ax, [px[j]], [pv[j]], m, lc, fmt=txt, size=ctx.theme.size("offscale"))
+                marks.offscale(ax, [px[j]], [pv[j]], m, lc, fmt=txt, size=ctx.theme.size("offscale"),
+                               text_color=ctx.theme.legible(m.color))
             return
         marks.point(ax, x, yv, m, lc)
 
     def note(self, ctx, x, v, text, m, lc, rows) -> None:
-        size = 6.0 if ctx.theme.medium == "slides" else 5.5
+        from ..style.house import fixed
+        if fixed(ctx.theme, "legible-text"):
+            size, color = ctx.theme.size("small"), ctx.theme.color("muted")
+        else:
+            size, color = (6.0 if ctx.theme.medium == "slides" else 5.5), NOTE_COLOR
         px, py = (v, x) if rows else (x, v)
         marks.value(ctx.ax, [px], [py], [text], m.with_(marker=None), lc, side="right", gap=0.5 * m.ms + 2.5,
-                    size=size, color=NOTE_COLOR)
+                    size=size, color=color)
 
     def join(self, ctx, axis: Axis, y: str, rows: bool) -> None:
         ds = ctx.data()
@@ -573,7 +578,7 @@ class Strip(Kind):
             marks.line(ctx.ax, [x0, x1], [yv, yv], m, (ctx, layer))
             if label:
                 marks.value(ctx.ax, [x1], [yv], [ctx.template(label, row)], m.with_(marker=None), (ctx, layer),
-                            side="right", gap=3.0, size=ctx.theme.size("legend"), color=color)
+                            side="right", gap=3.0, size=ctx.theme.size("legend"), color=ctx.theme.legible(color))
         neutral = ctx.theme.color("muted") if colors else base.color
         C.legend_series(ctx, key, "line", base.with_(color=neutral, lw=lw, ls="-"), layer, sub=ds, scope="figure")
 

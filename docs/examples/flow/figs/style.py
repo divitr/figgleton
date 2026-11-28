@@ -3,7 +3,7 @@ from matplotlib.patches import Rectangle
 
 import figgleton as fig
 
-style = fig.stylesheet("flow", base="2026.2")
+style = fig.stylesheet("flow", base="2026.3")
 
 # one (ink, tint) pair per stage; the stage name picks its colors
 style.tokens(sample=("#2E4A7A", "#E6ECF5"), drift=("#7A2E5E", "#F4E6EF"), merge=("#2E6B4F", "#E3F1EA"),

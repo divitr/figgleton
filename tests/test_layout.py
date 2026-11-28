@@ -67,7 +67,7 @@ def th(medium="paper"):
              SeriesDecl("v2.0.2", "prior", "model v2.0.2", Span("t", 1)),
              SeriesDecl("data", "measured", "lab a 1969", Span("t", 1))]
     venue = "article(margin=1.15in)" if medium == "paper" else None
-    return theme(venue_spec=venue, medium=medium, series=decls)
+    return theme("2026.1", venue_spec=venue, medium=medium, series=decls)
 
 
 def png_size(path: Path):

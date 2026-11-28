@@ -208,4 +208,18 @@ HOUSE_2026_2 = {
                 "stretch": 0.9, "scale": 0.9},
 }
 
-HOUSE = {"2026.1": HOUSE_2026_1, "2026.2": HOUSE_2026_2}
+FIXES_2026_3 = frozenset({
+    "neutral-maps",
+    "line-cycle",
+    "legible-text",
+    "heatmap",
+    "compact-by-width",
+    "flush-labels",
+    "emphasis-gray",
+    "legend-ink",
+    "shared-labels",
+})
+
+HOUSE_2026_3 = {**HOUSE_2026_2, "fixes": FIXES_2026_3}
+
+HOUSE = {"2026.1": HOUSE_2026_1, "2026.2": HOUSE_2026_2, "2026.3": HOUSE_2026_3}

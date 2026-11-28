@@ -21,7 +21,7 @@ def note(ctx, lines, corner=None, layer=None, merge_letter=False):
 
 def value(ctx, x, y, text, dx=3.0, dy=0.0, ha="left", va="center", color=None, layer=None, size="offscale"):
     art = ctx.ax.annotate(text, (x, y), xytext=(dx, dy), textcoords="offset points", ha=ha, va=va,
-                          fontsize=ctx.theme.size(size), color=color or ctx.theme.color("ink"),
+                          fontsize=ctx.theme.size(size), color=ctx.theme.legible(color or ctx.theme.color("ink")),
                           annotation_clip=False, zorder=6)
     return ctx.add(art, layer)
 
@@ -43,9 +43,67 @@ def span(ctx, lo, hi, label=None, axis="x", layer=None, color=None):
             t = ax.annotate(label, (1.0, 0.5 * (lo + hi)), xycoords=tr, xytext=(-LABEL_OFFSET, 0),
                             textcoords="offset points", ha="right", va="center", fontsize=ctx.theme.size("key"),
                             color=muted(ctx), annotation_clip=False)
+        if axis == "x" and flush_fixed(ctx):
+            pin(ax, t, lo, hi)
         arts.append(t)
     ctx.add(arts, layer)
     return arts
+
+
+def flush_fixed(ctx) -> bool:
+    from ..style.house import fixed
+    return fixed(ctx.theme, "flush-labels")
+
+
+def overflow(ax, t) -> int:
+    try:
+        renderer = ax.figure.canvas.get_renderer()
+        bb, box = t.get_window_extent(renderer), ax.get_window_extent(renderer)
+    except Exception:
+        return 0
+    if bb.x0 < box.x0 - 0.5:
+        return -1
+    if bb.x1 > box.x1 + 0.5:
+        return 1
+    return 0
+
+
+def pin(ax, t, lo, hi, pad: float = LABEL_OFFSET) -> None:
+    a, b = sorted((float(lo), float(hi)))
+    x0, x1 = sorted(ax.get_xlim())
+    if b >= x1 and a > x0:
+        t.xy = (b, t.xy[1])
+        t.set_ha("right")
+        t.set_position((-pad, t.get_position()[1]))
+    else:
+        t.xy = (max(a, x0), t.xy[1])
+        t.set_ha("left")
+        t.set_position((pad, t.get_position()[1]))
+
+
+def keep_inside(ax, t, lo, hi, pad: float = LABEL_OFFSET) -> None:
+    side = overflow(ax, t)
+    if side < 0:
+        t.xy = (min(lo, hi) if ax.get_xlim()[0] <= ax.get_xlim()[1] else max(lo, hi), t.xy[1])
+        t.set_ha("left")
+        t.set_position((pad, t.get_position()[1]))
+        if overflow(ax, t) < 0:
+            t.xy = (ax.get_xlim()[0], t.xy[1])
+    elif side > 0:
+        t.xy = (max(lo, hi) if ax.get_xlim()[0] <= ax.get_xlim()[1] else min(lo, hi), t.xy[1])
+        t.set_ha("right")
+        t.set_position((-pad, t.get_position()[1]))
+        if overflow(ax, t) > 0:
+            t.xy = (ax.get_xlim()[1], t.xy[1])
+
+
+def flip_inside(ax, t) -> None:
+    side = overflow(ax, t)
+    if side == 0:
+        return
+    dx, dy = t.get_position()
+    t.set_ha("right" if side > 0 else "left")
+    t.set_position((-abs(dx) if side > 0 else abs(dx), dy))
 
 
 def candidates(n: int, at):
@@ -125,10 +183,40 @@ def zoom(ctx, xlim, ylim, rect=(0.58, 0.08, 0.38, 0.38), layer=None, connectors=
         inset.spines[s].set_visible(True)
     arts = [inset]
     if connectors:
-        ind = ax.indicate_inset_zoom(inset, edgecolor=muted(ctx), lw=0.6, alpha=0.8)
-        arts.append(ind)
+        arts.extend(link(ctx, ax, inset, xlim, ylim, rect))
     ctx.add(arts, layer)
     return inset
+
+
+def link(ctx, ax, inset, xlim, ylim, rect) -> list:
+    from matplotlib.patches import ConnectionPatch, Rectangle
+    c, lw = muted(ctx), 0.6 * ctx.theme.stretch
+    (x0, x1), (y0, y1) = sorted(xlim), sorted(ylim)
+    box = Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, edgecolor=c, lw=lw, zorder=6)
+    ax.add_patch(box)
+    out = [box]
+    try:
+        to_axes = ax.transAxes.inverted().transform
+        (bx0, by0), (bx1, by1) = to_axes(ax.transData.transform([(x0, y0), (x1, y1)]))
+    except Exception:
+        return out
+    ix0, iy0, iw, ih = rect
+    if ix0 >= bx1:
+        pairs = [((x1, y0), (0, 0)), ((x1, y1), (0, 1))]
+        inset.yaxis.tick_right()
+    elif ix0 + iw <= bx0:
+        pairs = [((x0, y0), (1, 0)), ((x0, y1), (1, 1))]
+    elif iy0 >= by1:
+        pairs = [((x0, y1), (0, 0)), ((x1, y1), (1, 0))]
+        inset.xaxis.tick_top()
+    else:
+        pairs = [((x0, y0), (0, 1)), ((x1, y0), (1, 1))]
+    for here, there in pairs:
+        line = ConnectionPatch(xyA=here, coordsA=ax.transData, xyB=there, coordsB=inset.transAxes, color=c, lw=lw,
+                               zorder=6)
+        ax.add_artist(line)
+        out.append(line)
+    return out
 
 
 def callout(ctx, xy, text, offset=(18.0, 14.0), layer=None, color=None, coords="data"):

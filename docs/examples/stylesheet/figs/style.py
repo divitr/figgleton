@@ -3,7 +3,7 @@ import numpy as np
 import figgleton as fig
 from figgleton.diagram.glyphs import Extent
 
-style = fig.stylesheet("example", base="2026.2")
+style = fig.stylesheet("example", base="2026.3")
 
 # a named color (ink, tint) usable anywhere a color is
 style.tokens(glow=("#33307A", "#E9E8F4"))

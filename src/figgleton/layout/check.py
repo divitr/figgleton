@@ -90,7 +90,7 @@ def texts(figure, owners=None) -> list:
     for leg in legends(figure):
         out.extend(leg.get_texts())
     return [t for t in dict.fromkeys(out) if isinstance(t, Text) and t.get_visible() and t.get_text().strip()
-            and (t.get_alpha() is None or t.get_alpha() > 0.05)]
+            and (t.get_alpha() is None or t.get_alpha() > 0.05) and t.get_gid() != "halo"]
 
 
 def overlap(a, b, shrink: float = SHRINK) -> bool:

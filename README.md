@@ -1,6 +1,6 @@
 # figgleton
 
-custom figure generation and plotting library #figgleeverything
+custom figure generation and plotting library
 
 ![figgleton studio](docs/img/studio.png)
 

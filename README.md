@@ -2,6 +2,8 @@
 
 custom figure generation and plotting library #figgleeverything
 
+![figgleton studio](docs/img/studio.png)
+
 ## install
 
 ```sh
@@ -29,12 +31,12 @@ fig dev           # opens figgleton studio in your browser
 2. describe the figure in `figs/project.figs`:
 
    ```
-   fig escape [wide]:
-     xy escape: eps -> tau, loglog
+   fig decay [wide]:
+     xy decay: t -> y, logy
    ```
 
 3. save to rebuild the figure. outputs go to `figs/out/{paper,slides,web}/`.
 
-see docs for more details.
+see [docs](docs/start.md) for more details.
 
 *[disclaimer]* this was vibecoded in a few hours, might be a bit jank. i'll try to fix issues as i encounter them.

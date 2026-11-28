@@ -1,0 +1,16 @@
+style: 2026.2
+venues: paper = article(margin=1.15in, columnwidth=3.0in), talk = beamer
+
+series:
+  fit = fit "fit"             # `fit` is a role from figs/style.py
+  measured = measured "measured"
+
+fig glow [col]:
+  xy glow: x -> y
+    by: series
+    draw: fit = line; measured = errorbar
+    glyph: lamp at 0.85, 0.3 width 0.5in
+    ylim: 0..1.1
+    key: none
+  legend: above ncol = 2
+  caption: Brightness against distance with a fit in the project's own color, and the project's own lamp glyph.

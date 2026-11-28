@@ -1,0 +1,30 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer
+
+series:
+  "$k=*$" = ramp
+  v1 = prior "model v1"
+  v2 = ours "model v2"
+  measured = measured "measured"
+
+fig annotations [wide]:
+  xy family: t -> y
+    by: k
+    draw: line
+    label: end end_label                        # text at the end of each curve
+    span: x 0..1.5 "warm-up"
+    reference: x = 8 "cutoff"
+    xlim: 0..10
+    ylim: 0..1.25
+  xy fit: t -> y
+    by: series
+    draw: v1 = line; v2 = line; measured = errorbar
+    label: at v1 8.5 "model v1" 0.1; v2 8.5 "model v2" -0.1   # on the curves, shifted in y; no legend
+    note: upper right "$\chi^2/\nu$ = 1.1" in v2
+    xlim: 0..10
+    ylim: 0..1.6
+    key: none
+  legend: none
+  letters: lower right
+  reveal: none, v1, v2
+  caption: Labels at curve ends, a shaded span, a labeled reference line, labels along curves, and a note that appears with v2.

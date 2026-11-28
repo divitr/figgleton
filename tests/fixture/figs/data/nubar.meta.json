@@ -1,0 +1,40 @@
+{
+ "attrs": {},
+ "columns": {
+  "En": {
+   "quantity": {
+    "label": "incident neutron energy",
+    "name": "En",
+    "symbol": "$E_n$",
+    "unit": "MeV"
+   },
+   "role": "value"
+  },
+  "err": {
+   "extra": {
+    "hi": null,
+    "lo": null,
+    "of": "nubar"
+   },
+   "role": "err"
+  },
+  "nubar": {
+   "quantity": {
+    "label": "mean multiplicity",
+    "name": "nubar",
+    "symbol": "$\\bar\\nu$"
+   },
+   "role": "value"
+  },
+  "series": {
+   "role": "series"
+  }
+ },
+ "name": "nubar",
+ "order": [
+  "series",
+  "En",
+  "nubar",
+  "err"
+ ]
+}

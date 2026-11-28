@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>figgleton preview</title>
+<style>
+:root {
+  --bg: #fafafa; --ink: #4a4a4a; --muted: #8a8a8a; --rule: #e4e4e4; --sheet: #ffffff;
+  --accent: #0072B2; --warn: #a76a00; --err: #b3261e; --chip: #f0f0f0; --shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.04);
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+body.dark {
+  --bg: #1f1f22; --ink: #d6d6d6; --muted: #8f8f95; --rule: #34343a; --sheet: #26262a; --chip: #303036;
+  --accent: #56B4E9; --warn: #e0b25c; --err: #ff8a80; --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--serif); }
+header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 12px 24px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule); }
+header h1 { font-size: 18px; font-weight: normal; margin: 0; letter-spacing: .01em; }
+header h1 b { font-weight: bold; }
+.toggle { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.toggle button { font: 14px var(--serif); color: var(--ink); background: transparent; border: 0; padding: 4px 12px;
+  cursor: pointer; border-right: 1px solid var(--rule); }
+.toggle button:last-child { border-right: 0; }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.toggle button:disabled { color: var(--muted); cursor: default; opacity: .5; }
+.status { margin-left: auto; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #9c9c9c; }
+.dot.live { background: #3a9a5b; }
+.dot.flash { background: var(--accent); }
+.venue { font-size: 13px; color: var(--muted); }
+.layout { display: flex; gap: 32px; padding: 28px 24px 80px; align-items: flex-start; }
+nav { position: sticky; top: 72px; width: 190px; flex: none; font-size: 14px; max-height: calc(100vh - 100px); overflow: auto; }
+nav a { display: flex; justify-content: space-between; gap: 6px; color: var(--ink); text-decoration: none; padding: 2px 0; }
+nav a:hover { color: var(--accent); }
+nav .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.sheet { background: var(--sheet); box-shadow: var(--shadow); border: 1px solid var(--rule); padding: 0.6in 0.5in;
+  max-width: 100%; overflow-x: auto; }
+.column { margin: 0 auto; }
+.fig { margin: 0 0 0.45in; scroll-margin-top: 80px; }
+.fig:last-child { margin-bottom: 0; }
+.out + .out { margin-top: 0.2in; }
+.out .frame { position: relative; line-height: 0; }
+.out img { display: block; }
+.out.over .frame { outline: 1px dashed var(--err); outline-offset: 2px; }
+.slides .frame { padding: 0.12in; background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; display: inline-block; }
+.caption { font-size: 14px; line-height: 1.45; margin: 10px 0 0; }
+.caption b { font-weight: bold; }
+.caption .math { font-style: italic; }
+.meta { font: 11.5px/1.5 var(--mono); color: var(--muted); margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; }
+.meta a { color: inherit; }
+.diag { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
+.diag li { padding: 3px 0 3px 10px; border-left: 2px solid var(--warn); margin: 3px 0; }
+.diag li.error { border-color: var(--err); }
+.diag .lv { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; margin-right: 6px; }
+.diag li.error .lv { color: var(--err); } .diag li.warning .lv { color: var(--warn); }
+.diag .hint { color: var(--muted); }
+.diag .at { font: 11px var(--mono); color: var(--muted); margin-left: 6px; }
+.steps { display: flex; gap: 4px; margin-top: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.steps button { font: 12px var(--mono); min-width: 26px; padding: 2px 6px; border: 1px solid var(--rule); background: transparent;
+  color: var(--ink); border-radius: 4px; cursor: pointer; }
+.steps button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.missing { font-size: 14px; color: var(--muted); border: 1px dashed var(--rule); padding: 18px; text-align: center; line-height: 1.4; }
+.variant { font: 11.5px var(--mono); color: var(--muted); margin: 14px 0 4px; }
+.top { width: 100%; max-width: 9in; margin-bottom: 18px; }
+.empty { color: var(--muted); padding: 40px; text-align: center; }
+body.panel header { padding: 6px 10px; gap: 10px; }
+body.panel header h1 { font-size: 14px; }
+body.panel .layout { padding: 12px 10px; }
+body.panel .sheet { padding: 0.25in; box-shadow: none; }
+@media (max-width: 900px) { nav { display: none; } .layout { padding: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"><b>figgleton</b></h1>
+  <div class="toggle" id="media" role="group" aria-label="medium"></div>
+  <span class="venue" id="venue"></span>
+  <span class="status"><span class="dot" id="dot"></span><span id="state">connecting</span></span>
+</header>
+<div class="layout">
+  <nav id="toc"></nav>
+  <main id="main"><div class="empty">loading</div></main>
+</div>
+<script>
+const CONFIG = /*CONFIG*/null || {mode: "full", fig: null};
+const MODES = [["paper", "paper", "paper"], ["slides", "slides", "slides"], ["web", "web light", "web"], ["dark", "web dark", "web"]];
+let S = null, mode = "paper", steps = {};
+try { mode = localStorage.getItem("figgleton.mode") || mode; } catch (e) {}
+if (location.hash.startsWith("#m=")) mode = location.hash.slice(3);
+if (CONFIG.mode === "panel") document.body.classList.add("panel");
+
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const tex = (t) => esc(t).replace(/\$([^$]+)\$/g, (_, m) => `<span class="math">${m.replace(/\\(mathrm|rm|mathit)\{([^}]*)\}/g, "$2").replace(/\\/g, "").replace(/[{}]/g, "")}</span>`);
+const medium = () => (MODES.find((m) => m[0] === mode) || MODES[0])[2];
+
+function setMode(m) {
+  mode = m;
+  try { localStorage.setItem("figgleton.mode", m); } catch (e) {}
+  history.replaceState(null, "", "#m=" + m);
+  render();
+}
+
+function header() {
+  $("#title").innerHTML = `<b>figgleton</b> ${esc(S.project)}`;
+  $("#media").innerHTML = MODES.map(([k, label, med]) =>
+    `<button aria-pressed="${k === mode}" data-m="${k}" ${S.media.includes(med) ? "" : "disabled"}>${label}</button>`).join("");
+  $("#media").querySelectorAll("button").forEach((b) => b.onclick = () => setMode(b.dataset.m));
+  const v = S.venues[medium()] || {};
+  $("#venue").textContent = v.name ? `${v.spec} · ${(+v.width).toFixed(2)} in` : "";
+  document.body.classList.toggle("dark", mode === "dark");
+}
+
+function diags(list) {
+  if (!list || !list.length) return "";
+  return `<ul class="diag">${list.map((d) => `<li class="${d.level}"><span class="lv">${d.level}</span>${esc(d.message)}` +
+    (d.hint ? ` <span class="hint">(${esc(d.hint)})</span>` : "") + (d.line ? `<span class="at">${esc(d.file)}:${d.line}</span>` : "") + "</li>").join("")}</ul>`;
+}
+
+function image(f, o, k, width) {
+  const med = medium();
+  const key = f.id + "/" + (o.name);
+  const n = o.steps.length;
+  let sel = steps[key] ?? 0;
+  if (sel > n) sel = 0;
+  let src = mode === "dark" ? (o.dark || o.image) : o.image;
+  if (sel > 0 && o.steps[sel - 1]) src = o.steps[sel - 1];
+  const [w, h] = o.size || [0, 0];
+  const over = med === "paper" && w > width + 0.002;
+  let html = `<div class="out ${over ? "over" : ""}" data-key="${esc(key)}">`;
+  if (o.variant) html += `<div class="variant">${esc(o.name)}</div>`;
+  html += src ? `<div class="frame"><img src="${esc(src)}" alt="${esc(f.id)}" style="width:${w}in;height:${h}in"></div>`
+              : `<div class="missing" style="width:${w}in;height:${h}in">no image for ${esc(o.name)}</div>`;
+  if (n > 1 && med === "slides") {
+    html += `<div class="steps">reveal ${o.steps.map((_, i) => `<button data-k="${esc(key)}" data-s="${i + 1}" aria-pressed="${sel === i + 1}">${i + 1}</button>`).join("")}` +
+            `<button data-k="${esc(key)}" data-s="0" aria-pressed="${sel === 0}">all</button></div>`;
+  }
+  html += `<div class="meta"><span>${esc(o.name)}</span><span>${(+w).toFixed(3)} × ${(+h).toFixed(3)} in</span>` +
+          `<span>grid ${(o.grid || []).join("×")} · ${o.panels} panel${o.panels === 1 ? "" : "s"}</span>` +
+          (n > 1 ? `<span>${n} steps</span>` : "") + (over ? `<span style="color:var(--err)">wider than text by ${(w - width).toFixed(3)} in</span>` : "") + `</div>`;
+  return html + "</div>";
+}
+
+function figure(f, i, width) {
+  const med = medium();
+  const outs = f.outputs[med] || [];
+  let html = `<section class="fig" id="f-${esc(f.id)}">`;
+  if (!outs.length) {
+    const why = f.diagnostics.some((d) => d.level === "error") ? "build failed" : `not built for ${med}`;
+    html += `<div class="missing" style="width:${width}in">${esc(f.id)}: ${why}</div>`;
+  } else {
+    html += outs.map((o, k) => image(f, o, k, width)).join("");
+  }
+  if (med === "paper" && f.caption) html += `<p class="caption"><b>Figure ${i + 1}:</b> ${tex(f.caption)}</p>`;
+  else if (f.caption) html += `<p class="caption">${tex(f.caption)}</p>`;
+  html += `<div class="meta"><a href="/panel?fig=${encodeURIComponent(f.id)}#m=${mode}">${esc(f.id)}</a><span>line ${f.line}</span></div>`;
+  html += diags(f.diagnostics) + "</section>";
+  return html;
+}
+
+function render() {
+  if (!S) return;
+  header();
+  const med = medium();
+  const v = S.venues[med] || {width: 6.5};
+  const width = med === "slides" ? (v.canvas ? v.canvas[0] : v.width) : v.width;
+  let figs = S.figures;
+  if (CONFIG.mode === "panel") figs = figs.filter((f) => f.id === CONFIG.fig);
+  const top = S.diagnostics.length && CONFIG.mode !== "panel" ? `<div class="top">${diags(S.diagnostics)}</div>` : "";
+  const body = figs.length ? figs.map((f, i) => figure(f, S.figures.indexOf(f), width)).join("")
+                           : `<div class="empty">no figure ${esc(CONFIG.fig || "")}</div>`;
+  const pad = med === "slides" ? 0.3 : 0;
+  $("#main").innerHTML = top + `<div class="sheet ${med}"><div class="column" style="width:${width + pad}in">${body}</div></div>`;
+  $("#main").querySelectorAll(".steps button").forEach((b) => b.onclick = () => { steps[b.dataset.k] = +b.dataset.s; render(); });
+  $("#toc").innerHTML = CONFIG.mode === "panel" ? "" : S.figures.map((f, i) => {
+    const e = f.diagnostics.filter((d) => d.level === "error").length, w = f.diagnostics.length - e;
+    const badge = e ? `<span style="color:var(--err)">${e}✕</span>` : w ? `<span style="color:var(--warn)">${w}!</span>` : `<span class="n">${i + 1}</span>`;
+    return `<a href="#f-${esc(f.id)}" onclick="document.getElementById('f-${esc(f.id)}').scrollIntoView();return false">${esc(f.id)} ${badge}</a>`;
+  }).join("");
+}
+
+async function load(flash) {
+  const r = await fetch("/api/state", {cache: "no-store"});
+  S = await r.json();
+  if (!MODES.some((m) => m[0] === mode)) mode = "paper";
+  render();
+  if (flash) {
+    $("#dot").classList.add("flash");
+    $("#state").textContent = `rebuilt (${S.version})`;
+    setTimeout(() => $("#dot").classList.remove("flash"), 700);
+  }
+}
+
+function connect() {
+  const es = new EventSource("/events");
+  es.addEventListener("hello", () => { $("#dot").className = "dot live"; $("#state").textContent = "live"; });
+  es.addEventListener("build", () => load(true));
+  es.onerror = () => { $("#dot").className = "dot"; $("#state").textContent = "reconnecting"; };
+}
+
+load(false).then(() => { if (!/[?&]nolive/.test(location.search)) connect(); });
+</script>
+</body>
+</html>

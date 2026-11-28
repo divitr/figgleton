@@ -1,0 +1,44 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer
+
+series:
+  v1 = prior "model v1"
+  v2 = ours "model v2"
+  measured = measured "measured"
+
+fig grid [wide]:
+  xy grid: x -> y
+    cols: cond = a, b, c
+    rows: probe = slow, fast
+    by: series
+    draw: grid = line
+    draw: measured = errorbar
+    header: cond_label
+    ylabel: slow = "slow response $y$"; fast = "fast response $y$"
+  share: both
+  legend: above
+  letters: upper left
+  reveal: none, v1, v2
+  slides: split probe
+  caption: Response against load for three conditions (columns) and two probes (rows), on shared axes.
+
+fig bench [wide]:
+  strip bench: case -> ratio
+    rows: metric = mean, width
+    by: series
+    sort: order
+    groups: group
+    new: new "new in v2" in v2
+    gap: group 0.6
+    dodge: 0.17
+    refbar: ref_rel "observed $\pm1\sigma$"
+    reference: y = 1
+    ylim: mean = 0.94..1.06; width = 0.85..1.15
+    yticks: mean = 0.96, 1.00, 1.04; width = 0.90, 1.00, 1.10
+    yfmt: %.2f
+    ylabel: mean = "mean, model / observed"; width = "width, model / observed"
+  letters: lower left
+  height[paper]: 3.6in
+  slides: split metric
+  reveal: none, v1, v2
+  caption: Two metrics over nine cases in three groups; cases above the second rule are new in v2.

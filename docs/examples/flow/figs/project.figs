@@ -1,0 +1,12 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer
+
+fig pipeline [wide, short]:
+  flow: sample, drift, merge, count
+    data: flow_cloud, flow_counts
+    captions: "sample", "drift", "merge", "count"
+    reveal: cumulative                 # slide k shows the first k stages on a fixed canvas
+    icons: each notext transparent     # one small file per stage, no text
+  legend: none
+  letters: none
+  caption: A four-stage pipeline drawn by stage functions in figs/style.py, each in its own color.

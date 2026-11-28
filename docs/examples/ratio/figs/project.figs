@@ -1,0 +1,25 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer
+
+series:
+  v1 = prior "model v1"
+  v2 = ours "model v2"
+
+fig ratio [wide]:
+  strip ratio: case -> ratio
+    by: series
+    sort: order
+    groups: group
+    new: new "new in v2" in v2
+    dodge: 0.17
+    refbar: ref_rel "observed $\pm1\sigma$"
+    offscale: "{ratio:.2f}"
+    hollow: flagged "flagged, not counted"
+    reference: y = 1
+    ylim: 0.935..1.065
+    yticks: 0.94, 0.97, 1.00, 1.03, 1.06
+    yfmt: %.2f
+    ylabel: "model / observed"
+  height[paper]: 2.4in
+  reveal: none, v1, v2
+  caption: Model over observed for eight cases in two groups. Bars are observed $\pm1\sigma$ at one.

@@ -1,0 +1,16 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer
+
+series:
+  v1 = prior "model v1"
+  v2 = ours "model v2"
+  measured = measured "measured"
+
+fig trace [wide]:
+  custom: panel.py                     # figs/panel.py, function draw(ctx)
+    data: trace
+  height[paper]: 2.6in
+  legend: above
+  letters: none
+  reveal: none, v1, v2
+  caption: A panel drawn in python with the house marks and helpers: a zoom inset on the narrow spike, a gap arrow, and a callout.

@@ -1,0 +1,24 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer
+
+series:
+  "model a" = ours "model a"
+  "model b" = prior "model b"
+  baseline = categorical "baseline"
+  rate = reference "$\propto N^{-1}$"
+
+fig learning [wide]:
+  learning learning: N -> loss
+    cols: task = easy, hard
+    by: estimator
+    draw: "model a" = line; "model b" = line; baseline = points; rate = line
+    header: task_label
+    loglog
+    xfmt: sci
+    yfmt: sci
+    key: none
+  share: x
+  legend: above
+  letters: lower left
+  reveal: none, rate, "model a", "model b", baseline
+  caption: Test loss against training set size, median over twelve seeds. Lines carry the min-max band; points carry it as whiskers.

@@ -1,0 +1,31 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer
+
+series:
+  "$k=*$" = ramp              # one ordered color per family member
+
+fig sweep [wide]:
+  sweep sweep: x -> y
+    data: sweep, sweep_theory
+    by: k
+    y[sweep_theory]: predicted
+    draw: sweep_theory = line; sweep = points
+    spread: whisker
+    hollow: held_out "held out"
+    loglog
+    letter: upper right
+    xlabel: "control parameter $x$"
+    ylabel: "response $y$"
+  parity sweep: predicted -> y
+    by: k
+    spread: whisker
+    hollow: held_out "held out"
+    reference: identity "prediction"
+    loglog
+    limits: square pad 1.6x
+    xlabel: "predicted $y$"
+    ylabel: "observed $y$"
+  legend: above
+  letters: upper left
+  reveal: none, "$k=1$", "$k=2$", "$k=3$", "$k=4$", "$k=5$"
+  caption: A family of power laws. (a) Points with whiskers over the predicted lines; hollow points set each line's scale and are held out. (b) The same points against prediction.

@@ -1,0 +1,19 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer
+
+series:                      # order here = legend order
+  v1 = prior "model v1"
+  v2 = ours "model v2"
+  measured = measured "measured"
+
+fig basics [wide]:
+  xy curves: t -> signal
+    data: curves, measured
+    cols: sample = a, b
+    by: series
+    draw: curves = line; measured = errorbar
+    header: sample_label
+    letter: upper right
+  share: both
+  reveal: none, v1, v2
+  caption: Two models of a falling signal against measured points, for two samples.

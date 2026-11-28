@@ -1,0 +1,9 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer
+
+fig summary:
+  table summary: case, scale, bias_v1, bias_v2, width_v1, width_v2, cover
+    groups: group
+    sort: order
+  media: paper
+  caption: Bias and width of two fits over six cases in two noise groups.

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>figgleton studio</title>
+<link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/static/studio.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><span class="mono-mark">fig</span>gleton <span class="muted">studio</span></div>
+  <div id="project-name" class="project-name"></div>
+  <nav id="modes" class="modes">
+    <a href="#" id="mode-figures" class="on" data-mode="figures">figures</a>
+    <a href="#" id="mode-files" data-mode="files">files</a>
+  </nav>
+  <div id="status" class="status"><span id="progress" class="progress" hidden></span><span id="sse-dot" class="dot off" title="live"></span><span id="rebuilt-note" class="tiny muted"></span></div>
+</header>
+
+<main id="studio">
+  <aside id="left" class="pane">
+    <section id="figures-list-pane">
+      <div class="label-row"><span class="label">figures</span><span id="figure-count" class="tiny muted"></span></div>
+      <input id="figure-filter" class="filter" type="search" placeholder="filter" spellcheck="false" autocomplete="off">
+      <ul id="figure-list" class="fig-list"></ul>
+      <div class="row-actions"><button id="new-figure" class="link-btn" type="button">new</button></div>
+      <ul id="project-diags" class="diag-list compact"></ul>
+    </section>
+    <section id="files-list-pane" hidden>
+      <div class="label-row"><span class="label">files</span></div>
+      <ul id="file-list" class="file-list"></ul>
+    </section>
+  </aside>
+
+  <section id="middle" class="pane">
+    <div id="spec-pane" class="split-top">
+      <div class="label-row">
+        <button id="nav-back" class="link-btn" type="button" title="cmd-[" hidden>back</button>
+        <span id="spec-label" class="label">spec</span>
+        <span id="spec-title" class="spec-title"></span>
+        <span id="spec-ro" class="ro-badge" hidden>read-only</span>
+        <span id="spec-dirty" class="dirty" hidden>unsaved</span>
+        <span class="spacer"></span>
+        <span id="spec-state" class="tiny muted"></span>
+        <button id="run-btn" class="link-btn" type="button" hidden>run</button>
+        <button id="stop-btn" class="link-btn" type="button" hidden>stop</button>
+        <button id="delete-figure" class="link-btn danger" type="button" title="delete figure">delete</button>
+        <button id="spec-revert" class="link-btn" type="button">revert</button>
+        <button id="spec-save" class="link-btn" type="button" title="cmd-s">save</button>
+      </div>
+      <div id="conflict" class="conflict" hidden>
+        <span>changed on disk</span>
+        <button id="conflict-reload" class="link-btn" type="button">reload</button>
+        <button id="conflict-overwrite" class="link-btn" type="button">overwrite</button>
+      </div>
+      <div id="spec-editor" class="editor-host"></div>
+      <ul id="spec-diagnostics" class="diag-list"></ul>
+    </div>
+
+    <div id="splitter" class="splitter" title="resize"></div>
+
+    <div id="data-pane" class="split-bottom">
+      <div class="label-row data-head">
+        <span class="label">data</span>
+        <span class="spacer"></span>
+        <div id="data-views" class="tabs">
+          <a href="#" data-view="table" class="on">table</a>
+          <a href="#" data-view="columns">columns</a>
+          <a href="#" data-view="about">attrs</a>
+          <a href="#" data-view="quick">quick</a>
+        </div>
+      </div>
+      <div id="dataset-tabs" class="tabs ds-tabs"></div>
+
+      <div id="view-table" class="data-view">
+        <div class="filter-row">
+          <input id="data-filter" class="filter mono" type="search" placeholder="filter" title="series == &quot;v3.0&quot; &amp; energy &lt; 5" spellcheck="false" autocomplete="off">
+        </div>
+        <div id="data-error" class="error-line" hidden></div>
+        <div class="table-wrap"><table id="data-table" class="data-table"></table></div>
+        <div id="pager" class="pager" hidden>
+          <button id="page-prev" class="link-btn" type="button">prev</button>
+          <button id="page-next" class="link-btn" type="button">next</button>
+          <span class="spacer"></span>
+          <span id="page-info" class="page-info"></span>
+        </div>
+      </div>
+
+      <div id="view-columns" class="data-view" hidden>
+        <div class="table-wrap"><table id="columns-table" class="data-table meta"></table></div>
+        <div class="row-actions">
+          <button id="meta-save" class="link-btn" type="button" disabled>save</button>
+          <button id="meta-revert" class="link-btn" type="button" disabled>revert</button>
+          <span id="meta-state" class="tiny muted"></span>
+        </div>
+      </div>
+
+      <div id="view-about" class="data-view" hidden>
+        <div class="about-grid">
+          <div>
+            <div class="label">attrs</div>
+            <dl id="attrs-list" class="kv"></dl>
+          </div>
+          <div>
+            <div class="label">used by</div>
+            <ul id="used-by" class="plain-list"></ul>
+            <div class="label">source</div>
+            <p id="data-source" class="tiny mono muted"></p>
+            <div class="label">digest</div>
+            <p id="data-digest" class="tiny mono muted"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-quick" class="data-view" hidden>
+        <div class="quick-row">
+          <label>kind <select id="qp-kind"><option>xy</option><option>hist</option><option>strip</option><option>parity</option></select></label>
+          <label>x <select id="qp-x"></select></label>
+          <label>y <select id="qp-y"></select></label>
+          <label>by <select id="qp-by"></select></label>
+          <label class="check"><input id="qp-logx" type="checkbox"> log x</label>
+          <label class="check"><input id="qp-logy" type="checkbox"> log y</label>
+          <button id="qp-go" class="link-btn" type="button">plot</button>
+        </div>
+        <div class="quick-body">
+          <div id="qp-preview" class="qp-preview"></div>
+          <div class="qp-side">
+            <pre id="qp-spec" class="qp-spec mono"></pre>
+            <div class="row-actions">
+              <button id="qp-copy" class="link-btn" type="button" disabled>copy</button>
+              <button id="qp-add" class="link-btn" type="button" disabled>add</button>
+            </div>
+            <ul id="qp-diagnostics" class="diag-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="console-pane" class="data-view" hidden>
+        <div class="label-row">
+          <span class="label">console</span>
+          <span id="run-state" class="tiny muted"></span>
+          <span class="spacer"></span>
+          <button id="run-clear" class="link-btn" type="button">clear</button>
+        </div>
+        <pre id="console" class="console mono"></pre>
+      </div>
+    </div>
+  </section>
+
+  <div id="col-splitter" class="col-splitter" title="resize"></div>
+
+  <aside id="right" class="pane">
+    <div class="label-row">
+      <span class="label">render</span>
+      <span class="spacer"></span>
+      <label class="check tiny"><input id="fit-toggle" type="checkbox"> fit</label>
+    </div>
+    <div class="render-controls">
+      <div class="rc">
+        <span class="label">medium</span>
+        <div class="rc-opts">
+          <div id="media-toggle" class="tabs">
+            <a href="#" data-medium="paper">paper</a>
+            <a href="#" data-medium="slides">slides</a>
+            <a href="#" data-medium="web">web</a>
+            <a href="#" data-medium="web-dark">web dark</a>
+          </div>
+          <span class="spacer"></span>
+          <span id="build-state" class="rc-status"></span>
+          <span id="size-note" class="rc-status"></span>
+        </div>
+      </div>
+      <div id="variants-row" class="rc" hidden><span class="label">variant</span><div id="variants" class="tabs"></div></div>
+      <div id="stepper" class="rc" hidden><span class="label">reveal</span><div id="step-pills" class="tabs" role="group" title="left / right"></div></div>
+    </div>
+    <div id="render-stage" class="render-stage">
+      <div id="render-frame" class="render-frame"><img id="render-img" alt=""></div>
+      <div id="render-empty" class="render-empty tiny muted">no render</div>
+    </div>
+    <p id="caption" class="caption"></p>
+    <div id="downloads" class="downloads tiny"></div>
+    <div class="label">diagnostics</div>
+    <ul id="render-diagnostics" class="diag-list"></ul>
+    <div class="label">provenance</div>
+    <p id="provenance" class="provenance mono"></p>
+  </aside>
+</main>
+
+<dialog id="wizard" class="wizard">
+  <form id="wizard-form" method="dialog">
+    <div class="label">new figure</div>
+    <div class="wiz-grid">
+      <label>id <input id="wz-id" class="mono" required pattern="[A-Za-z_][A-Za-z0-9_\-]*" spellcheck="false" autocomplete="off" placeholder="energy_spectrum"></label>
+      <label>kind <select id="wz-kind"></select></label>
+      <label>dataset <select id="wz-dataset"></select></label>
+      <label>x <select id="wz-x"></select></label>
+      <label>y <select id="wz-y"></select></label>
+      <label>by <select id="wz-by"></select></label>
+      <label>cols <select id="wz-cols"></select></label>
+      <label>rows <select id="wz-rows"></select></label>
+      <label>size <input id="wz-size" class="mono" spellcheck="false" placeholder="wide"></label>
+    </div>
+    <p id="wz-kind-doc" class="note"></p>
+    <div id="wz-error" class="error-line" hidden></div>
+    <div class="row-actions">
+      <button id="wz-cancel" class="link-btn" type="button" value="cancel">cancel</button>
+      <button id="wz-create" class="link-btn armed" type="submit" value="create">create</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<div id="oops" class="oops-stack" aria-live="assertive"></div>
+<script defer src="/static/vendor/katex/katex.min.js"></script>
+<script defer src="/static/editor.js"></script>
+<script defer src="/static/studio.js"></script>
+</body>
+</html>

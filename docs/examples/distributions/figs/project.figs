@@ -1,0 +1,24 @@
+style: 2026.2
+venues: paper = article(margin=1.15in, columnwidth=3.0in), talk = beamer
+
+fig stack [col]:
+  stacked components: x -> count
+    by: component
+    step
+    xlim: 0..10
+    xlabel: "value $x$"
+    ylabel: "count per bin"
+  legend: above ncol = 3
+  caption: Counts stacked by component.
+
+fig grid [col]:
+  heatmap grid: width, depth -> gain
+    sort: row
+    text: cell_text
+    text-color: dark = white
+    cmap: diverging
+    vlim: -0.4..0.4
+    xlabel: "width"
+    ylabel: "depth"
+  legend: none
+  caption: Gain over width and depth, centered on zero.

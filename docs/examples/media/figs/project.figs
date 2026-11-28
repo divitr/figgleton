@@ -1,0 +1,28 @@
+style: 2026.2
+venues: paper = article(margin=1.15in), talk = beamer, web, poster
+
+series:
+  v1 = prior "model v1"
+  v2 = ours "model v2"
+  measured = measured "measured"
+
+fig trend [wide]:
+  xy curves: t -> signal
+    by: series
+    spread: band
+    key: none
+    xlim: 0..12
+    xstep: 4
+    ylim: 0..1.05
+  xy ratio: t -> ratio
+    by: series
+    draw: linepoint
+    reference: y = 1
+    xlim: 0..12
+    xstep: 4
+    ylim: 0.8..1.12
+    yticks: 0.8, 0.9, 1.0, 1.1
+  legend: above
+  letters: upper right
+  reveal: none, v1, v2
+  caption: Two models of a falling signal against measured points; (b) each model over the measurement.

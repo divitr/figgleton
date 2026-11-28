@@ -1,0 +1,18 @@
+style: 2026.1
+venues: paper = article(margin=1.15in), talk = beamer, web
+
+series:
+  v3.0 = ours "model v3.0"
+  v2.0.2 = prior "model v2.0.2"
+  * = measured
+
+fig nubar [wide]:
+  xy nubar: En -> nubar
+    by: series
+  reveal: none, v2.0.2, v3.0
+  caption: Mean multiplicity against incident energy.
+
+fig nubar_pair [wide]:
+  xy nubar: En -> nubar
+  xy nubar: En -> nubar
+    logy

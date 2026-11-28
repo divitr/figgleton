@@ -1,0 +1,36 @@
+style: 2026.2
+palette: okabe                    # okabe | rubric | sloe | gall
+venues: paper = article(margin=1.15in), talk = beamer, web
+
+series:
+  prior = prior "prior"
+  ours = ours "this work"
+  measured = measured "measured"
+  "$k=*$" = ramp
+  "group *" = categorical
+
+fig palette [wide]:
+  xy models: t -> y
+    by: series
+    draw: prior = line; ours = line; measured = errorbar
+    label: at prior 2.2 "prior" -0.1; ours 6.6 "this work" 0.12
+    label[slides]: at prior 2.6 "prior" -0.22; ours 7.6 "this work" 0.2
+    key: none
+    xlim: 0..10
+    ylim: 0..1.25
+  xy groups: n -> level
+    by: group
+    draw: linepoint
+    label: end end_label
+    xlim: 0.5..6.5
+  xy family: x -> y
+    by: k
+    draw: line
+    label: end end_label
+    xlim: 0..1
+  layout: "a a / b c"
+  height[slides]: 3.6in
+  layout[slides]: "a b c"
+  legend: none
+  letters: none
+  caption: One figure in the active palette: this work against the prior and measured points, four categorical groups, and a ramp family.

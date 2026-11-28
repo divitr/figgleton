@@ -1,1 +1,1 @@
-custom figure generation and plotting library
+custom figure generation and plotting library #figgleeverything

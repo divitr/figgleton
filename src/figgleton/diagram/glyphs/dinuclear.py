@@ -96,10 +96,10 @@ def palette(color: Any, paper: Any = None) -> tuple[np.ndarray, np.ndarray]:
     return 0.12 * c + 0.88, 0.45 * c + 0.55
 
 
-def margins(shape: Shape, spins: str | None, centers: bool, heat_arrow: bool) -> tuple[float, float]:
+def margins(shape: Shape, spins: str | None, centers: bool, heat_arrow: bool, orbital: str | None = None) -> tuple[float, float]:
     top = shape.height() + (0.64 if spins else (0.5 if heat_arrow else 0.06))
     bottom = shape.height() + (0.66 if spins else (0.3 if centers else 0.06))
-    if spins == "wriggling":
+    if spins == "wriggling" or (spins and orbital):
         bottom = shape.height() + 1.02
     return top, bottom
 
@@ -136,7 +136,7 @@ def shade(ax, X: np.ndarray, r: np.ndarray, sx: float, light: np.ndarray, lite, 
 @glyph("dinuclear")
 def dinuclear(g: GlyphContext, shape: Any = "S1", hot: bool = False, centers: bool = False, spins: str | None = None,
               color: Any = None, edge: Any = None, flip: bool = False, heat_arrow: bool = False, lw: float = LW,
-              head=(3.0, 1.3), **_: Any) -> Extent:
+              head=(3.0, 1.3), orbital: str | None = None, **_: Any) -> Extent:
     ax = g.ax
     s = shape_of(shape)
     fill = ink.paint(ax, color) if color is not None else None
@@ -176,12 +176,14 @@ def dinuclear(g: GlyphContext, shape: Any = "S1", hot: bool = False, centers: bo
                       head=(3.6, 1.6), z=6)
         if spins == "wriggling":
             ink.arrow(ax, (0.0, -h * 0.55), (0.0, -h - 0.42), GRAY, lw=0.9, head=(3.6, 1.6), z=6)
-            ink.label(ax, (0.0, -h - 0.42), r"$\mathbf{L}$", GRAY, 6.5, dy=-1.5, va="top")
+            ink.label(ax, (0.0, -h - 0.42), orbital or r"$\mathbf{L}$", GRAY, 6.5, dy=-1.5, va="top")
+        elif orbital:
+            ink.label(ax, (0.0, -h - 0.42), orbital, GRAY, 6.5, dy=-1.5, va="top")
     if heat_arrow:
         ink.arrow(ax, (xl, s.L[1] + 0.08), (xh, s.H[1] + 0.08), edge_c if color else INK, lw=lw,
                   head=head, rad=-0.45, z=6)
     pad = 0.08
-    top, bottom = margins(s, spins, centers, heat_arrow)
+    top, bottom = margins(s, spins, centers, heat_arrow, orbital)
     x0, x1 = sorted((sx * (X[0] - pad), sx * (X[-1] + pad)))
     return Extent(x0, x1, -bottom, top, {"heavy": (xh, 0.0), "light": (xl, 0.0), "neck": (sx * neck, 0.0),
                                         "center": (0.5 * (x0 + x1), 0.0)})

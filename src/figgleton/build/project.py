@@ -307,6 +307,9 @@ def init(path: str | Path | None = None) -> list[Path]:
     return made
 
 
+SHEET_BASE = re.compile(r"""(\bstylesheet\([^)]*?\bbase\s*=\s*)(["'])[^"']*\2""")
+
+
 def repin(project: Project, version: str) -> list[Path]:
     changed = []
     text = project.spec_path.read_text(encoding="utf-8")
@@ -324,4 +327,11 @@ def repin(project: Project, version: str) -> list[Path]:
         if t2 != t:
             cfg.write_text(t2, encoding="utf-8")
             changed.append(cfg)
+    sheet = project.stylesheet_path
+    if sheet is not None and sheet.is_file() and sheet.resolve().is_relative_to(project.root.resolve()):
+        t = sheet.read_text(encoding="utf-8")
+        t2 = SHEET_BASE.sub(lambda m: f"{m.group(1)}{m.group(2)}{version}{m.group(2)}", t, count=1)
+        if t2 != t:
+            sheet.write_text(t2, encoding="utf-8")
+            changed.append(sheet)
     return changed

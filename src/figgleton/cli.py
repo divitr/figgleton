@@ -340,6 +340,8 @@ def cmd_upgrade(args) -> int:
     entries = load_manifest(project.out)["entries"]
     if current == target:
         print(f"already pinned to {target}")
+        for p in [] if args.dry_run else repin(project, target):
+            print(f"rewrote {p}")
         return 0
     changed = sorted({j.figure for j in plan_jobs(project, project.media, style=target)
                       if entries.get(j.key, {}).get("hash") != j.hash})

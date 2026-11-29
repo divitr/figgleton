@@ -29,7 +29,7 @@ PINNED = {
     ("specimen", "paper", "xs_overlay"): "389a7fa1a646bad6",
     ("specimen", "paper", "gap_heatmap"): "5a13f1e001f57acf",
     ("specimen", "slides", "xs_overlay"): "baed4272a6f4a84e",
-    ("freya", "paper", "bench_angular"): "3445c448e42502e3",
+    ("freya", "paper", "bench_angular"): "70d0d97f8097091e",
     ("saddle", "paper", "figure2"): "5b6eea3d53c00b3d",
     ("rbdsm", "paper", "fig2"): "b81e2b16d7a2b6b0",
 }

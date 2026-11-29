@@ -142,6 +142,27 @@ def test_style_pin(tmp_path):
     assert not open_project(tmp_path).diagnostics
 
 
+def test_upgrade_repins_stylesheet_base(tmp_path):
+    from figgleton.style.house import CURRENT, VERSIONS
+    old = VERSIONS[-2]
+    init(tmp_path)
+    figs = tmp_path / "figs"
+    spec = figs / "project.figs"
+    spec.write_text(spec.read_text().replace(f"style: {CURRENT}", f"style: {old}"))
+    sheet = figs / "style.py"
+    sheet.write_text(f'import figgleton as fig\n\nstyle = fig.stylesheet(\n    "project",\n    base=\'{old}\',\n)\n'
+                     f'other = dict(base="{old}")\n')
+    assert open_project(tmp_path).stylesheet.base == old
+    assert main(["upgrade", str(tmp_path)]) == 0
+    project = open_project(tmp_path)
+    assert project.style == CURRENT
+    assert project.stylesheet.base == CURRENT
+    assert f'other = dict(base="{old}")' in sheet.read_text()
+    sheet.write_text(sheet.read_text().replace(f"base='{CURRENT}'", f"base='{old}'"))
+    assert main(["upgrade", str(tmp_path)]) == 0
+    assert open_project(tmp_path).stylesheet.base == CURRENT
+
+
 def test_final_skips_without_config(proj):
     from figgleton.build.engine import final
     diags = final(open_project(proj))
